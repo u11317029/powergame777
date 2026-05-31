@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>電網守護者 - 數位百科全書</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --cyber-bg: #050505;
+            --cyber-blue: #00f3ff;
+            --cyber-pink: #ff00ff;
+            --cyber-yellow: #fde047;
+            --cyber-purple: #a855f7;
+            --grid-color: rgba(0, 243, 255, 0.07);
+        }
+
+        * { image-rendering: pixelated; }
+
+        html, body, a, button, input, .cyber-btn, .level-btn, .info-box, .power-node, .option-btn {
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='11' cy='11' r='6.5' fill='none' stroke='%2300f3ff' stroke-width='2.5'/%3E%3Cline x1='16' y1='16' x2='23' y2='23' stroke='%2300f3ff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") 11 11, pointer;
+        }
+
+        html {
+            font-size: 17px;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            font-size: 1rem;
+            line-height: 1.65;
+            background-color: var(--cyber-bg);
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: #fff;
+            margin: 0;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* 掃描線效果 */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.03));
+            z-index: 9999;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .cyber-border {
+            background: rgba(10, 10, 20, 0.9);
+            border: 4px solid var(--cyber-blue);
+            box-shadow: 0 0 15px var(--cyber-blue), inset 0 0 10px var(--cyber-blue);
+            position: relative;
+        }
+
+        .cyber-btn {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            background: transparent;
+            border: 2px solid var(--cyber-blue);
+            color: var(--cyber-blue);
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            display: inline-block;
+            border-radius: 4px;
+            position: relative;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+        }
+
+        .cyber-btn:hover {
+            background: var(--cyber-blue);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyber-blue);
+        }
+
+        .cyber-btn-big {
+            padding: 40px 20px;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .cyber-btn-big i { font-size: 3rem; }
+        .cyber-btn-big:hover { transform: scale(1.05) translateY(-5px); }
+
+        /* 全站 Font Awesome 圖示略為放大 */
+        nav .fa-bolt { font-size: 1.85rem !important; }
+        .cyber-btn i.fas, .cyber-btn i.far { font-size: 1.1em; }
+        .info-box h4 i { font-size: 1.35rem; }
+        .level-btn h3 i { font-size: 1.6rem; }
+        #bgm-control i, #back-to-top i { font-size: 1.4rem; }
+        .cert-actions .cyber-btn i { font-size: 1.15rem; }
+        .wiki-animation-panel h3 i { font-size: 1.35rem; }
+        main h2 i, main h3 i, main h4 i { font-size: 1.15em; }
+        .knowledge-card h4 i { font-size: 1.25rem; }
+
+        .wiki-journey-dock {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: stretch;
+            min-width: 140px;
+        }
+        .wiki-journey-dock .cyber-btn {
+            font-size: 13px;
+            padding: 10px 16px;
+            clip-path: none;
+            border-radius: 4px;
+        }
+
+        #back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: rgba(5, 5, 5, 0.8);
+            border: 2px solid var(--cyber-blue);
+            color: var(--cyber-blue);
+            display: none; 
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            transition: 0.3s;
+            box-shadow: 0 0 10px var(--cyber-blue);
+            border-radius: 4px;
+        }
+
+        #back-to-top:hover {
+            background: var(--cyber-blue);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyber-blue);
+            transform: translateY(-5px);
+        }
+
+        #bgm-control {
+            width: 50px;
+            height: 50px;
+            background: rgba(5, 5, 5, 0.8);
+            border: 2px solid var(--cyber-pink);
+            color: var(--cyber-pink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 10px var(--cyber-pink);
+            border-radius: 4px;
+        }
+
+        #bgm-control:hover {
+            background: var(--cyber-pink);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyber-pink);
+            transform: translateY(-2px);
+        }
+
+        #bgm-control.is-muted {
+            border-color: #666;
+            color: #666;
+            box-shadow: none;
+        }
+
+        .audio-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: stretch;
+        }
+        .volume-panel {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(5, 5, 5, 0.88);
+            border: 2px solid rgba(255, 0, 255, 0.5);
+            padding: 0.45rem 0.65rem;
+            border-radius: 4px;
+            min-width: 148px;
+            box-shadow: 0 0 8px rgba(255, 0, 255, 0.2);
+        }
+        .volume-panel i { color: var(--cyber-pink); font-size: 0.85rem; }
+        #volume-slider {
+            flex: 1;
+            height: 4px;
+            accent-color: var(--cyber-pink);
+            cursor: pointer;
+        }
+        #volume-value {
+            font-size: 0.65rem;
+            color: var(--cyber-pink);
+            min-width: 2rem;
+            text-align: right;
+            font-family: monospace;
+        }
+
+        .nav-active { background: var(--cyber-blue) !important; color: #000 !important; }
+        .wiki-section { display: none; }
+        .wiki-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .knowledge-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--cyber-blue);
+            padding: 1.5rem;
+            border-radius: 0 4px 4px 0;
+            margin-bottom: 2rem;
+            transition: 0.3s;
+        }
+        .knowledge-card:hover {
+            background: rgba(0, 243, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .info-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            padding: 1.5rem;
+            border-radius: 8px;
+            transition: 0.3s;
+            height: 100%;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .info-box:hover {
+            border-color: var(--cyber-blue);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+            background: rgba(0, 243, 255, 0.05);
+            transform: translateY(-5px);
+        }
+
+        .journey-step {
+            position: relative;
+            padding-left: 3.5rem;
+            border-left: 2px dashed var(--cyber-blue);
+            margin-left: 1.5rem;
+            padding-bottom: 3rem;
+            opacity: 0;
+            transform: translateX(-24px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .journey-step.in-view {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .journey-step::before {
+            content: "\f0eb";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 1.15rem;
+            position: absolute;
+            left: -22px;
+            top: 0;
+            width: 44px;
+            height: 44px;
+            background: var(--cyber-bg);
+            border: 2px solid var(--cyber-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyber-yellow);
+            box-shadow: 0 0 10px var(--cyber-blue);
+        }
+
+        .level-btn {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+            border: 2px solid var(--cyber-blue);
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: left;
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .level-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+            background: rgba(0, 243, 255, 0.2);
+        }
+        .level-btn .badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--cyber-blue);
+            color: #000;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        /* 測驗樣式 */
+        .option-btn {
+            display: block; width: 100%; text-align: left;
+            background: rgba(0, 242, 255, 0.05); border: 1px solid rgba(0, 242, 255, 0.2);
+            padding: 1.2rem; margin-bottom: 1rem; cursor: pointer; transition: 0.3s; color: white;
+        }
+        .option-btn:hover { background: rgba(0, 242, 255, 0.15); border-color: var(--cyber-blue); padding-left: 1.5rem; }
+        
+        .feedback { margin-top: 1.5rem; padding: 1rem; border-left: 5px solid; font-weight: bold; display: none; }
+        .feedback.correct { color: #00ff88; border-color: #00ff88; background: rgba(0, 255, 136, 0.1); }
+        .feedback.wrong { color: var(--cyber-pink); border-color: var(--cyber-pink); background: rgba(255, 0, 234, 0.1); }
+
+        .pixel-border-outer {
+            display: none; position: relative; padding: 16px; background: #000;
+            box-shadow: 0 -8px 0 -4px #444, 0 8px 0 -4px #444, -8px 0 0 -4px #444, 8px 0 0 -4px #444,
+                        0 -12px 0 -4px var(--cyber-blue), 0 12px 0 -4px var(--cyber-blue), -12px 0 0 -4px var(--cyber-blue), 12px 0 0 -4px var(--cyber-blue);
+        }
+        .input-name { background: transparent; border: none; border-bottom: 4px solid var(--cyber-blue); color: #fff; font-size: 2rem; text-align: center; width: 250px; outline: none; }
+
+        #hero-typing {
+            min-height: 2.5rem;
+        }
+        #hero-typing.typing-done::after {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 1.1em;
+            background: var(--cyber-blue);
+            margin-left: 4px;
+            vertical-align: text-bottom;
+            animation: cursorBlink 0.8s step-end infinite;
+        }
+        @keyframes cursorBlink {
+            50% { opacity: 0; }
+        }
+
+        .cert-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        /* 電網小百科動畫 */
+        .wiki-animation-panel {
+            margin-bottom: 3rem;
+        }
+        .power-pipeline {
+            position: relative;
+            padding: 2rem 0.5rem 1rem;
+            margin: 1.5rem 0;
+        }
+        .power-track-line {
+            position: absolute;
+            top: 2.6rem;
+            left: 8%;
+            right: 8%;
+            height: 4px;
+            background: rgba(0, 243, 255, 0.15);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .power-track-line::after {
+            content: '';
+            position: absolute;
+            left: -40%;
+            top: 0;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--cyber-blue), var(--cyber-yellow), transparent);
+            animation: powerFlowLine 2s linear infinite;
+            opacity: 0;
+        }
+        .power-pipeline.is-playing .power-track-line::after {
+            opacity: 1;
+        }
+        @keyframes powerFlowLine {
+            0% { left: -40%; }
+            100% { left: 100%; }
+        }
+        .power-pipeline.is-playing .power-track-line::after {
+            animation-duration: 4s;
+        }
+        .power-nodes {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        @media (max-width: 768px) {
+            .power-nodes { grid-template-columns: repeat(3, 1fr); row-gap: 2rem; }
+            .power-track-line { display: none; }
+        }
+        .power-node {
+            text-align: center;
+            transition: transform 0.5s, filter 0.5s, opacity 0.5s;
+            opacity: 0.45;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+        }
+        .power-node:hover { opacity: 0.75; }
+        .power-node.visited { opacity: 0.7; }
+        .power-node.active {
+            opacity: 1;
+            transform: scale(1.08);
+            filter: drop-shadow(0 0 12px var(--cyber-blue));
+        }
+        .power-node-icon {
+            width: 4.25rem;
+            height: 4.25rem;
+            margin: 0 auto 0.5rem;
+            border: 2px solid rgba(0, 243, 255, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 3px;
+            font-size: 1.15rem;
+            background: rgba(0, 243, 255, 0.08);
+            transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+        .journey-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        .power-node.active .power-node-icon {
+            background: rgba(0, 243, 255, 0.25);
+            border-color: var(--cyber-blue);
+            box-shadow: 0 0 20px var(--cyber-blue);
+            animation: nodePulse 1s ease-in-out infinite;
+        }
+        @keyframes nodePulse {
+            0%, 100% { box-shadow: 0 0 12px var(--cyber-blue); }
+            50% { box-shadow: 0 0 24px var(--cyber-yellow); }
+        }
+        .power-node-label {
+            font-size: 0.65rem;
+            line-height: 1.3;
+            color: #9ca3af;
+            font-weight: bold;
+        }
+        .power-node.active .power-node-label { color: var(--cyber-blue); }
+
+        .wiki-step-visual {
+            height: 100px;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        /* 各步驟小動畫 */
+        .anim-hz-wave {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 50px;
+        }
+        .anim-hz-wave span {
+            width: 4px;
+            background: var(--cyber-yellow);
+            border-radius: 2px;
+            animation: hzBar 2s ease-in-out infinite;
+        }
+        .anim-hz-wave span:nth-child(1) { animation-delay: 0s; height: 20px; }
+        .anim-hz-wave span:nth-child(2) { animation-delay: 0.1s; height: 35px; }
+        .anim-hz-wave span:nth-child(3) { animation-delay: 0.2s; height: 50px; }
+        .anim-hz-wave span:nth-child(4) { animation-delay: 0.3s; height: 35px; }
+        .anim-hz-wave span:nth-child(5) { animation-delay: 0.4s; height: 20px; }
+        @keyframes hzBar {
+            0%, 100% { transform: scaleY(0.5); opacity: 0.6; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+
+        .anim-tower-bolt {
+            position: relative;
+            font-size: 2.5rem;
+            color: var(--cyber-cyan, #00f3ff);
+        }
+        .anim-tower-bolt .bolt-flash {
+            position: absolute;
+            top: -8px;
+            right: -20px;
+            color: var(--cyber-yellow);
+            animation: boltFlash 1.5s ease-in-out infinite;
+        }
+        @keyframes boltFlash {
+            0%, 70%, 100% { opacity: 0; transform: scale(0.5); }
+            75%, 85% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .anim-voltage-steps {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 60px;
+        }
+        .anim-voltage-steps .v-bar {
+            width: 28px;
+            background: linear-gradient(to top, var(--cyber-purple), var(--cyber-blue));
+            border-radius: 4px 4px 0 0;
+            animation: voltageDrop 2s ease-in-out infinite;
+        }
+        .anim-voltage-steps .v-bar:nth-child(1) { height: 55px; animation-delay: 0s; }
+        .anim-voltage-steps .v-bar:nth-child(2) { height: 38px; animation-delay: 0.3s; }
+        .anim-voltage-steps .v-bar:nth-child(3) { height: 22px; animation-delay: 0.6s; }
+        @keyframes voltageDrop {
+            0%, 100% { opacity: 1; filter: brightness(1); }
+            50% { opacity: 0.7; filter: brightness(1.4); }
+        }
+
+        .anim-switch-path {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .anim-switch-path .path-a, .anim-switch-path .path-b {
+            padding: 6px 10px;
+            border: 2px solid;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            min-width: 2rem;
+            text-align: center;
+        }
+        .anim-switch-path .path-a {
+            border-color: var(--cyber-pink);
+            color: var(--cyber-pink);
+            animation: pathBlink 2s infinite;
+        }
+        .anim-switch-path .path-b {
+            border-color: var(--cyber-blue);
+            color: var(--cyber-blue);
+            animation: pathBlink 2s infinite 1s;
+        }
+        @keyframes pathBlink {
+            0%, 45% { opacity: 0.35; }
+            50%, 95% { opacity: 1; box-shadow: 0 0 12px currentColor; }
+            100% { opacity: 0.35; }
+        }
+
+        .anim-bulb-glow {
+            font-size: 3rem;
+            color: #4b5563;
+            animation: bulbOn 2s ease-in-out infinite;
+        }
+        @keyframes bulbOn {
+            0%, 40% { color: #4b5563; filter: none; text-shadow: none; }
+            50%, 90% { color: var(--cyber-yellow); filter: drop-shadow(0 0 20px var(--cyber-yellow)); }
+            100% { color: #4b5563; filter: none; }
+        }
+
+        .anim-radar {
+            width: 70px;
+            height: 70px;
+            border: 2px solid var(--cyber-blue);
+            border-radius: 50%;
+            position: relative;
+            background: radial-gradient(circle, rgba(0,243,255,0.15) 0%, transparent 70%);
+        }
+        .anim-radar::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0deg, var(--cyber-blue) 60deg, transparent 61deg);
+            animation: radarSpin 2s linear infinite;
+        }
+        @keyframes radarSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 遊戲知識大解密：介紹旁插畫 */
+        .level-card-with-art {
+            display: flex;
+            flex-direction: row;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+        .level-card-body { flex: 1; min-width: 0; }
+        .level-card-illus {
+            flex-shrink: 0;
+            width: 108px;
+            min-height: 96px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 243, 255, 0.25);
+            border-radius: 10px;
+            padding: 0.6rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .level-card-illus::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 243, 255, 0.12) 0%, transparent 70%);
+            animation: cardShimmer 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes cardShimmer {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        .level-card-illus .lv-anim,
+        .level-card-illus .lv-solo,
+        .level-card-illus .lv-solo-tower,
+        .level-card-illus .lv-solo-bars {
+            font-size: 2.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        .lv-anim {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 1.85rem;
+            text-align: center;
+        }
+        .lv-anim-sm { font-size: 1.35rem; gap: 4px; }
+        .lv-solar .fa-sun { color: var(--cyber-yellow); animation: sunSpin 4s linear infinite; }
+        .lv-solar .fa-solar-panel { color: #fb923c; font-size: 1.2rem; }
+        @keyframes sunSpin { to { transform: rotate(360deg); } }
+        .lv-windmill .fa-wind { color: var(--cyber-blue); animation: windSpin 2.5s linear infinite; }
+        @keyframes windSpin { to { transform: rotate(360deg); } }
+        .lv-eco .fa-leaf { color: #4ade80; animation: iconFloat 2.5s ease-in-out infinite; }
+        .lv-eco .fa-earth-asia { color: #22d3ee; font-size: 1.3rem; }
+        .lv-cloudsun .fa-sun { color: var(--cyber-yellow); }
+        .lv-cloudsun .fa-cloud { color: #9ca3af; animation: cloudCover 2.5s ease-in-out infinite; }
+        @keyframes cloudCover { 0%, 100% { transform: translateX(8px); opacity: 0.5; } 50% { transform: translateX(-8px); opacity: 1; } }
+        .lv-typhoon .fa-wind { color: var(--cyber-blue); }
+        .lv-typhoon .fa-triangle-exclamation { color: #f87171; animation: warnBlink 1s infinite; }
+        @keyframes warnBlink { 50% { opacity: 0.3; } }
+        .lv-unstable { flex-direction: row; gap: 4px; align-items: flex-end; height: 48px; }
+        .lv-unstable span { width: 8px; background: var(--cyber-pink); border-radius: 2px; animation: unstableBar 1.2s ease-in-out infinite; }
+        .lv-unstable span:nth-child(1) { height: 18px; animation-delay: 0s; }
+        .lv-unstable span:nth-child(2) { height: 36px; animation-delay: 0.15s; }
+        .lv-unstable span:nth-child(3) { height: 24px; animation-delay: 0.3s; }
+        .lv-unstable span:nth-child(4) { height: 42px; animation-delay: 0.45s; }
+        @keyframes unstableBar { 0%, 100% { transform: scaleY(0.6); } 50% { transform: scaleY(1.15); } }
+        .lv-city .fa-city { color: var(--cyber-blue); font-size: 2rem; animation: iconFloat 2.5s infinite; }
+        .lv-factory .fa-industry { color: var(--cyber-yellow); font-size: 2rem; }
+        .lv-factory .fa-sun { color: #fbbf24; font-size: 1rem; animation: sunSpin 5s linear infinite; }
+        .lv-transfer { flex-direction: row; font-size: 1.1rem; font-weight: bold; }
+        .lv-transfer .south { color: var(--cyber-yellow); }
+        .lv-transfer .north { color: var(--cyber-purple); }
+        .lv-transfer .fa-bolt { color: var(--cyber-blue); animation: boltFlash 1.5s infinite; }
+        .lv-highway .fa-tower-broadcast { color: var(--cyber-blue); font-size: 2rem; }
+        .lv-highway .fa-bolt { color: var(--cyber-yellow); font-size: 1rem; animation: boltFlash 1.2s infinite; }
+        .lv-loss { position: relative; }
+        .lv-loss .fa-bolt { color: var(--cyber-blue); }
+        .lv-loss .fa-fire { color: #f87171; font-size: 1rem; animation: warnBlink 1.5s infinite; }
+        .lv-local .fa-house { color: #4ade80; font-size: 1.8rem; }
+        .lv-local .fa-check { color: var(--cyber-blue); font-size: 1rem; }
+        .lv-battery .fa-battery-empty { color: #f87171; animation: batteryPulse 2s infinite; }
+        @keyframes batteryPulse { 50% { opacity: 0.45; transform: scale(0.92); } }
+        .lv-dispatch .fa-headset { color: var(--cyber-blue); font-size: 2rem; }
+        .lv-dispatch .fa-signal { color: var(--cyber-pink); font-size: 1rem; animation: iconFloat 1.5s infinite; }
+        .lv-peak { flex-direction: row; gap: 10px; font-size: 1.5rem; }
+        .lv-peak .peak { color: var(--cyber-yellow); animation: warnBlink 2s infinite; }
+        .lv-peak .offpeak { color: #6366f1; opacity: 0.7; }
+        .lv-baseload { align-items: flex-end; height: 50px; flex-direction: row; gap: 6px; }
+        .lv-baseload span { width: 14px; background: linear-gradient(to top, #3b82f6, var(--cyber-blue)); border-radius: 3px 3px 0 0; height: 44px; animation: steadyGlow 2s infinite; }
+        @keyframes steadyGlow { 50% { filter: brightness(1.3); } }
+        .lv-peaking .fa-bolt-lightning { color: var(--cyber-yellow); font-size: 2.2rem; animation: boltFlash 0.8s infinite; }
+        .lv-smart .fa-microchip { color: var(--cyber-blue); font-size: 2rem; }
+        .lv-smart .fa-wifi { color: #4ade80; font-size: 1rem; animation: iconFloat 1.8s infinite; }
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes boltFlash {
+            0%, 70%, 100% { opacity: 0.35; transform: scale(0.85); }
+            75%, 85% { opacity: 1; transform: scale(1.15); }
+        }
+        .lv-truck .fa-truck-fast { color: var(--cyber-purple); font-size: 2rem; animation: iconFloat 2s infinite; }
+        .lv-thermo .fa-temperature-high { color: #f87171; font-size: 2.2rem; animation: warnBlink 1.8s infinite; }
+        .lv-house-ok .fa-house-circle-check { color: #4ade80; font-size: 2.2rem; }
+        .lv-clock .fa-clock { color: var(--cyber-yellow); font-size: 2rem; animation: iconFloat 2s infinite; }
+        .lv-dumbbell .fa-dumbbell { color: #3b82f6; font-size: 2rem; }
+        .lv-rain .fa-cloud-showers-heavy { color: #60a5fa; font-size: 2rem; animation: cloudCover 2s infinite; }
+        .wiki-duo-icons {
+            display: flex;
+            gap: 1.25rem;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.25rem;
+        }
+        .wiki-duo-icons .fa-industry { color: var(--cyber-yellow); }
+        .wiki-duo-icons .fa-heart-pulse { color: #f87171; animation: warnBlink 1.2s infinite; }
+        .wiki-duo-icons .fa-warehouse { color: #c084fc; }
+        .wiki-duo-icons .fa-bolt { color: var(--cyber-pink); }
+        .wiki-duo-icons .fa-plug { color: var(--cyber-yellow); }
+        .wiki-duo-icons .fa-headset { color: #f87171; }
+        .wiki-duo-icons .fa-battery-full { color: #4ade80; font-size: 1.75rem; animation: batteryPulse 2s infinite; }
+        .power-node-icon .fa-heart-pulse { animation: warnBlink 1.2s infinite; }
+        .power-node-icon .fa-bolt { animation: boltFlash 1.5s infinite; }
+        .power-node-icon .fa-arrow-down { animation: iconFloat 1.8s ease-in-out infinite; }
+        .power-node-icon .fa-lightbulb { animation: bulbOn 2s ease-in-out infinite; }
+        .lv-solo .fa-sun { color: var(--cyber-yellow); animation: sunSpin 5s linear infinite; }
+        .lv-solo .fa-wind { color: var(--cyber-cyan); animation: windSpin 2.5s linear infinite; }
+        .lv-solo .fa-leaf { color: #4ade80; animation: iconFloat 2.5s ease-in-out infinite; }
+        .lv-solo .fa-cloud-sun { color: #fbbf24; animation: cloudCover 3s ease-in-out infinite; }
+        .lv-solo .fa-cloud-showers-heavy { color: #60a5fa; animation: cloudCover 2s ease-in-out infinite; }
+        .lv-solo .fa-chart-line { color: var(--cyber-pink); }
+        .lv-solo-bars {
+            display: flex;
+            flex-direction: row;
+            gap: 4px;
+            align-items: flex-end;
+            height: 44px;
+        }
+        .lv-solo-bars span { width: 7px; background: var(--cyber-pink); border-radius: 2px; animation: unstableBar 1.2s ease-in-out infinite; }
+        .lv-solo-bars span:nth-child(1) { height: 16px; animation-delay: 0s; }
+        .lv-solo-bars span:nth-child(2) { height: 32px; animation-delay: 0.15s; }
+        .lv-solo-bars span:nth-child(3) { height: 22px; animation-delay: 0.3s; }
+        .lv-solo .fa-city { color: var(--cyber-blue); animation: iconFloat 2.5s infinite; }
+        .lv-solo .fa-industry { color: var(--cyber-yellow); animation: steadyGlow 2s infinite; }
+        .lv-solo .fa-truck-fast { color: #c084fc; animation: iconFloat 2s ease-in-out infinite; }
+        .lv-solo .fa-tower-broadcast { color: var(--cyber-cyan); }
+        .lv-solo .fa-tower-broadcast + .fa-bolt,
+        .lv-solo-tower .fa-bolt { color: var(--cyber-yellow); font-size: 1.1rem; animation: boltFlash 1.2s infinite; }
+        .lv-solo-tower { display: flex; align-items: center; gap: 6px; }
+        .lv-solo .fa-temperature-high { color: #f87171; animation: warnBlink 1.8s infinite; }
+        .lv-solo .fa-house-circle-check { color: #4ade80; animation: steadyGlow 2.5s infinite; }
+        .lv-solo .fa-battery-empty { color: #f87171; animation: batteryPulse 2s infinite; }
+        .lv-solo .fa-headset { color: var(--cyber-cyan); animation: iconFloat 2s ease-in-out infinite; }
+        .lv-solo .fa-clock { color: var(--cyber-yellow); animation: iconFloat 2.2s ease-in-out infinite; }
+        .lv-solo .fa-dumbbell { color: #3b82f6; animation: iconFloat 2.8s ease-in-out infinite; }
+        .lv-solo .fa-bolt-lightning { color: var(--cyber-yellow); animation: boltFlash 0.9s infinite; }
+        .lv-solo .fa-microchip { color: var(--cyber-blue); animation: steadyGlow 2s infinite; filter: drop-shadow(0 0 6px rgba(0,243,255,0.5)); }
+        .level-btn-preview {
+            position: absolute;
+            right: 1rem;
+            bottom: 1rem;
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 10px;
+            font-size: 1.5rem;
+            pointer-events: none;
+            animation: cardShimmer 3s ease-in-out infinite;
+        }
+        .level-btn-preview .fa-sun { color: var(--cyber-yellow); animation: sunSpin 6s linear infinite; }
+        .level-btn-preview .fa-wind { color: var(--cyber-cyan); font-size: 1rem; animation: windSpin 2.5s linear infinite; }
+        .level-btn-preview .fa-truck-fast { color: #c084fc; animation: iconFloat 2s infinite; }
+        .level-btn-preview .fa-bolt { color: var(--cyber-yellow); font-size: 1rem; animation: boltFlash 1.5s infinite; }
+        .level-btn-preview .fa-headset { color: var(--cyber-cyan); animation: iconFloat 2s infinite; }
+        .level-btn-preview .fa-brain { color: var(--cyber-pink); font-size: 1rem; animation: steadyGlow 2s infinite; }
+        @media (max-width: 640px) {
+            .level-card-with-art { flex-direction: column; }
+            .level-card-illus { width: 100%; min-height: 80px; }
+            .level-btn-preview { width: 56px; height: 56px; font-size: 1.4rem; }
+        }
+
+        @media print {
+            body::before { display: none !important; }
+            nav, footer, #game-container, .action-btns, .cyber-btn, #back-to-top, .audio-controls, .wiki-journey-dock,
+            audio, .no-print, .wiki-section:not(.active) { display: none !important; }
+            main, #page-quiz, #page-quiz.active { display: block !important; }
+            #certificate-screen {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                background: white !important;
+            }
+            #certificate-screen .certificate-inner {
+                background: white !important;
+                border: 3px solid #0891b2 !important;
+                color: #000 !important;
+                box-shadow: none !important;
+            }
+            #certificate-screen .certificate-inner * { color: #000 !important; }
+            #certificate-screen .text-cyan-400 { color: #0891b2 !important; }
+            #certificate-screen .input-name {
+                color: #000 !important;
+                border-bottom-color: #0891b2 !important;
+            }
+            body { background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body onload="showPage('home')">
+
+    <nav class="sticky top-0 z-50 bg-black/95 border-b-2 border-cyan-500 p-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
+                <i class="fas fa-bolt text-cyan-400"></i>
+                <span class="font-black text-cyan-400 tracking-tighter text-lg uppercase">電網守護者</span>
+            </div>
+            <div class="flex gap-2">
+                <button id="btn-home" onclick="showPage('home')" class="cyber-btn text-xs py-2 px-4 w-auto">主頁面</button>
+                <button id="btn-wiki" onclick="showPage('wiki')" class="cyber-btn text-xs py-2 px-4 w-auto">電網小百科</button>
+                <button id="btn-all" onclick="showPage('all')" class="cyber-btn text-xs py-2 px-4 w-auto">遊戲知識大解密</button>
+                <button id="btn-quiz" onclick="showPage('quiz')" class="cyber-btn text-xs py-2 px-4 w-auto" style="border-color: var(--cyber-pink); color: var(--cyber-pink);">英雄挑戰</button>
+            </div>
+        </div>
+    </nav>
+
+    <audio id="bgm" src="music/picopicodisco.mp3" loop preload="auto" autoplay playsinline></audio>
+    <audio id="sfx-print" src="music/print.mp3" preload="auto"></audio>
+    <audio id="sfx-all-page" src="music/decrypt.mp3" preload="auto" loop></audio>
+    <audio id="sfx-wiki-page" src="music/encyclopedia.mp3" preload="auto" loop></audio>
+    <audio id="sfx-quiz-page" src="music/challenge.mp3" preload="auto" loop></audio>
+
+    <div class="audio-controls no-print">
+        <button id="bgm-control" type="button" onclick="toggleBgm()" title="背景音樂" aria-label="背景音樂開關">
+            <i id="bgm-icon" class="fas fa-volume-high"></i>
+        </button>
+        <div class="volume-panel" title="調整音量">
+            <i class="fas fa-volume-low" aria-hidden="true"></i>
+            <input type="range" id="volume-slider" min="0" max="100" value="40" aria-label="音量">
+            <span id="volume-value">40%</span>
+        </div>
+    </div>
+
+    <button id="back-to-top" onclick="scrollToTop()" title="回到頂端">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <div id="wiki-journey-dock" class="wiki-journey-dock hidden" aria-label="電力旅程控制">
+        <button type="button" id="journey-start-btn" class="cyber-btn w-auto" onclick="startPowerJourney()">
+            <i class="fas fa-play mr-2"></i>開始旅程
+        </button>
+        <button type="button" id="journey-next-btn" class="cyber-btn w-auto hidden" onclick="nextPowerJourneyStep()">
+            下一站 <i class="fas fa-chevron-right ml-2"></i>
+        </button>
+        <button type="button" id="journey-reset-btn" class="cyber-btn w-auto hidden" style="border-color: var(--cyber-pink); color: var(--cyber-pink);" onclick="resetPowerJourney()">
+            <i class="fas fa-rotate-left mr-2"></i>重新開始
+        </button>
+    </div>
+
+    <main class="max-w-4xl mx-auto p-6 min-h-screen">
+        
+        <div id="page-home" class="wiki-section space-y-12">
+            <div class="cyber-border text-center flex flex-col items-center justify-center min-h-[85vh] p-8 md:p-20 space-y-8 my-4">
+                <h1 class="text-5xl md:text-7xl font-black text-white leading-tight">電網守護者<br>百科全書</h1>
+                <p class="text-xl md:text-2xl text-cyan-400 font-bold tracking-widest">
+                    <span id="hero-typing"></span>
+                </p>
+                <div class="h-1 bg-cyan-500 w-48"></div>
+                <!-- 向下滑動提示 -->
+                <div class="text-cyan-500/50 text-sm animate-bounce mt-10">
+                    <i class="fas fa-chevron-down"></i> 向下滑動展開探索
+                </div>
+            </div>
+
+            <!-- 獨立引言方框 -->
+            <div class="bg-cyan-950/30 border border-cyan-500/50 p-8 rounded-xl shadow-[0_0_20px_rgba(0,243,255,0.1)] text-center max-w-3xl mx-auto">
+                <p class="text-xl text-cyan-100 font-medium leading-relaxed italic">
+                    「歡迎來到電力調度中心！在這裡，你將揭開台灣電網的神祕面紗，探索電力如何跨越重重難關，精準傳送到你的家中。準備好接受使命，與我們一起深入理解電力的運作奧祕，成為最強大的『電網守護者』了嗎？」
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center pt-8">
+                <button onclick="showPage('wiki')" class="cyber-btn cyber-btn-big border-yellow-400 text-yellow-400 w-full">
+                    <i class="fas fa-book-open"></i>
+                    <span>電網小百科</span>
+                </button>
+                <button onclick="showPage('all')" class="cyber-btn cyber-btn-big w-full">
+                    <i class="fas fa-gamepad"></i>
+                    <span>遊戲知識大解密</span>
+                </button>
+                <button onclick="showPage('quiz')" class="cyber-btn cyber-btn-big border-pink-500 text-pink-500 w-full">
+                    <i class="fas fa-trophy"></i>
+                    <span>英雄挑戰</span>
+                </button>
+            </div>
+
+            <!-- 關於區塊 (並列直式方框) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 border-t border-cyan-900/50">
+                <div class="info-box cursor-pointer group" onclick="openTaipowerModal()">
+                    <div>
+                        <h4 class="text-lg font-bold text-cyan-400 mb-4 flex items-center gap-2 group-hover:text-white transition-colors">
+                            <i class="fas fa-bolt"></i> 關於台電
+                        </h4>
+                        <div class="h-0.5 bg-cyan-900/50 w-full mb-4 group-hover:bg-cyan-400 transition-all"></div>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            成立於 1946 年，肩負穩定供電重任，正致力於能源轉型，從電力的提供者邁向智慧生活夥伴... <span class="text-cyan-400 text-xs block mt-2 underline">點擊查看電力資料庫</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="info-box cursor-pointer group" onclick="openUtmdeModal()">
+                    <div>
+                        <h4 class="text-lg font-bold text-yellow-400 mb-4 flex items-center gap-2 group-hover:text-white transition-colors">
+                            <i class="fas fa-university"></i> 關於北市大學材系
+                        </h4>
+                        <div class="h-0.5 bg-yellow-900/50 w-full mb-4 group-hover:bg-yellow-400 transition-all"></div>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            臺北市立大學學習與媒材設計學系，專注於教育科技與數位內容開發，是孕育未來數位設計人才的創意搖籃... <span class="text-yellow-400 text-xs block mt-2 underline">點擊查看研究檔案</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="info-box cursor-pointer group" onclick="openTeamModal()">
+                    <div>
+                        <h4 class="text-lg font-bold text-pink-400 mb-4 flex items-center gap-2 group-hover:text-white transition-colors">
+                            <i class="fas fa-users-gear"></i> 關於團隊
+                        </h4>
+                        <div class="h-0.5 bg-pink-900/50 w-full mb-4 group-hover:bg-pink-400 transition-all"></div>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            由教育與科技跨域合作的團隊，旨在透過趣味互動讓孩子理解電力調度與綠能永續的重要性... <span class="text-pink-400 text-xs block mt-2 underline">點擊查看製作檔案</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 延伸學習：台電官網 -->
+            <div class="pt-12 border-t border-cyan-900/50 text-center">
+                <h3 class="text-2xl font-black text-white mb-4">你想多了解其他電力知識嗎！</h3>
+                <p class="text-gray-300 mb-6">歡迎前往台灣電力公司官網，深入探索電力服務與專業知識。</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center flex-wrap">
+                    <a href="https://www.taipower.com.tw" target="_blank" rel="noopener noreferrer" class="cyber-btn px-10 py-3 text-lg inline-flex items-center gap-3">
+                        <i class="fas fa-external-link-alt"></i> 前往台電官網
+                    </a>
+                    <a href="https://service.taipower.com.tw/dsone/" target="_blank" rel="noopener noreferrer" class="cyber-btn px-10 py-3 text-lg inline-flex items-center gap-3 border-yellow-400 text-yellow-400">
+                        <i class="fas fa-bolt"></i> 前往電幻1號所
+                    </a>
+                </div>
+                <p class="text-gray-500 text-sm mt-4 max-w-xl mx-auto">電幻1號所為台電能源教育場域，可體驗綠能、智慧電網與展覽活動。</p>
+            </div>
+
+        <!-- 參考資料區塊 -->
+            <div class="pt-8 pb-12">
+                <div class="flex items-center gap-3 mb-6">
+                    <i class="fas fa-file-invoice text-cyan-400"></i>
+                    <h3 class="text-xl font-bold text-white tracking-widest uppercase">參考資料</h3>
+                </div>
+                <div class="bg-black/40 border border-cyan-900/30 rounded-lg p-6 font-mono text-sm md:text-base text-gray-400 space-y-3 leading-relaxed">
+                    <div class="flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
+                        <span class="text-cyan-400 min-w-[120px]">台電月刊</span>
+                        <a href="https://www.taipower.com.tw/2289/2512/2525/2526/15479/normalPost" target="_blank" rel="noopener noreferrer" class="break-all opacity-70 hover:text-cyan-300 underline">https://www.taipower.com.tw/2289/2512/2525/2526/15479/normalPost</a>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
+                        <span class="text-cyan-400 min-w-[120px]">電幻1號所</span>
+                        <a href="https://service.taipower.com.tw/dsone/" target="_blank" rel="noopener noreferrer" class="break-all opacity-70 hover:text-cyan-300 underline">https://service.taipower.com.tw/dsone/</a>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
+                        <span class="text-cyan-400 min-w-[120px]">智慧電網轉型</span>
+                        <a href="https://raifong.com/blog/2/14" target="_blank" rel="noopener noreferrer" class="break-all opacity-70 hover:text-cyan-300 underline">https://raifong.com/blog/2/14</a>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
+                        <span class="text-cyan-400 min-w-[120px]">北市大學材系</span>
+                        <a href="https://lmd.utaipei.edu.tw" target="_blank" rel="noopener noreferrer" class="break-all opacity-70 hover:text-cyan-300 underline">https://lmd.utaipei.edu.tw</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-wiki" class="wiki-section py-10">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-black text-cyan-400 mb-4">電網深度探險：一盞燈背後的奇蹟</h2>
+                <p class="text-gray-300 max-w-2xl mx-auto leading-relaxed">
+                    在你按下開關的那一毫秒，電力可能已經跨越了幾百公里的山脈與河流。這不只是一條電線，而是一個極其精密、必須秒秒平衡的「巨大機器」。讓我們一起深入了解這個國家級的生命線。
+                </p>
+            </div>
+
+            <!-- 互動動畫：電力旅程總覽 -->
+            <div class="wiki-animation-panel cyber-border p-6 md:p-8">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-2">
+                    <div>
+                        <h3 class="text-xl font-black text-cyan-400 flex items-center gap-2">
+                            <i class="fas fa-play-circle"></i> 互動動畫：一度電的旅程
+                        </h3>
+                        <p class="text-sm text-gray-400 mt-1">點右下角「開始旅程」，再按「下一站」或點上方圖示，慢慢探索六個關卡</p>
+                    </div>
+                </div>
+                <div class="power-pipeline" id="power-pipeline">
+                    <div class="power-track-line" aria-hidden="true"></div>
+                    <div class="power-nodes">
+                        <button type="button" class="power-node" data-step="0" onclick="goToJourneyStep(0)">
+                            <div class="power-node-icon"><i class="fas fa-industry text-yellow-400"></i><i class="fas fa-heart-pulse text-red-400"></i></div>
+                            <div class="power-node-label">發電廠<br>60Hz</div>
+                        </button>
+                        <button type="button" class="power-node" data-step="1" onclick="goToJourneyStep(1)">
+                            <div class="power-node-icon"><i class="fas fa-tower-broadcast text-cyan-400"></i><i class="fas fa-bolt text-yellow-400"></i></div>
+                            <div class="power-node-label">345kV<br>輸電</div>
+                        </button>
+                        <button type="button" class="power-node" data-step="2" onclick="goToJourneyStep(2)">
+                            <div class="power-node-icon"><i class="fas fa-warehouse text-purple-400"></i><i class="fas fa-arrow-down text-cyan-300"></i></div>
+                            <div class="power-node-label">變電所<br>降壓</div>
+                        </button>
+                        <button type="button" class="power-node" data-step="3" onclick="goToJourneyStep(3)">
+                            <div class="power-node-icon"><i class="fas fa-bolt text-pink-400"></i><i class="fas fa-network-wired text-pink-300"></i></div>
+                            <div class="power-node-label">配電<br>自動化</div>
+                        </button>
+                        <button type="button" class="power-node" data-step="4" onclick="goToJourneyStep(4)">
+                            <div class="power-node-icon"><i class="fas fa-plug text-green-400"></i><i class="fas fa-lightbulb text-lime-400"></i></div>
+                            <div class="power-node-label">變壓箱<br>110V</div>
+                        </button>
+                        <button type="button" class="power-node" data-step="5" onclick="goToJourneyStep(5)">
+                            <div class="power-node-icon"><i class="fas fa-headset text-red-400"></i><i class="fas fa-battery-full text-green-400"></i></div>
+                            <div class="power-node-label">調度<br>中心</div>
+                        </button>
+                    </div>
+                </div>
+                <p id="journey-caption" class="text-center text-cyan-300 font-bold min-h-[1.5rem] text-sm md:text-base mt-4">點擊右下角「開始旅程」啟動動畫</p>
+            </div>
+
+            <div class="space-y-8" id="wiki-journey-steps">
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-yellow-400 mb-2">01. 能量源頭與電網的「心跳」</h3>
+                    <div class="knowledge-card">
+                        <div class="wiki-step-visual" aria-hidden="true">
+                            <div class="wiki-duo-icons">
+                                <i class="fas fa-industry" title="發電廠"></i>
+                                <div class="anim-hz-wave" title="60Hz 波形"><span></span><span></span><span></span><span></span><span></span></div>
+                            </div>
+                            <span class="absolute right-4 text-yellow-400 font-black text-sm">60 Hz</span>
+                        </div>
+                        <p class="mb-4">電力的冒險從發電廠開始。不論是利用蒸氣轉動渦輪的火力電廠，還是利用風力、日照的綠能，最終目的都是產生「交流電」。</p>
+                        <div class="bg-yellow-900/20 p-4 border-l-4 border-yellow-500 mb-4">
+                            <h4 class="font-bold text-yellow-500 mb-1">關鍵祕密：60 赫茲 (Hz)</h4>
+                            <p class="text-sm">台灣電網的心跳頻率是每秒 60 次。這就像是一個集體的大合唱，全國所有的發電機都必須「步調一致」。如果用電的人太多，發電的人太少，心跳就會變慢（頻率下降），這時調度員就要趕快增加發電，否則電網會因為心律不整而崩潰停電！</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-cyan-400 mb-2">02. 電力高速公路：345kV 超高壓升壓</h3>
+                    <div class="knowledge-card">
+                        <div class="wiki-step-visual" aria-hidden="true">
+                            <div class="wiki-duo-icons">
+                                <div class="anim-tower-bolt">
+                                    <i class="fas fa-tower-broadcast"></i>
+                                    <i class="fas fa-bolt bolt-flash"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mb-4">電力在離開電廠時，會先進入「升壓變電所」。為什麼要多此一舉？</p>
+                        <p class="mb-4">想像你要把一堆水送到很遠的山頭，如果水壓不夠，水流到一半就停了。電力也是一樣，傳輸過程會因為導線的電阻產生熱能，導致電力損失。<b>電壓越高，損耗就越小。</b></p>
+                        <div class="bg-cyan-900/20 p-4 border-l-4 border-cyan-500">
+                            <p class="text-sm italic">台灣最核心的幹線是 <b>345,000 伏特</b>。那些你在山頭看到的高大鐵塔，就是承載著這些「超高壓電力」的無名英雄。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-purple-400 mb-2">03. 城市的入口：一次與二次變電所</h3>
+                    <div class="knowledge-card">
+                        <div class="wiki-step-visual" aria-hidden="true">
+                            <div class="wiki-duo-icons">
+                                <i class="fas fa-warehouse" title="變電所"></i>
+                                <div class="anim-voltage-steps">
+                                    <div class="v-bar" title="345kV"></div>
+                                    <div class="v-bar" title="161kV"></div>
+                                    <div class="v-bar" title="69kV"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mb-4">當電力接近大城市或工業區時，就像高速公路來到了交流道，必須進行「降壓」。</p>
+                        <ul class="list-disc list-inside space-y-3 text-gray-300">
+                            <li><b class="text-purple-400">一次變電所 (E/S)：</b>將 345kV 降為 161kV。這裡負責供應給大型工廠（如晶圓廠、鋼鐵廠）使用，或是轉送給下游變電所。</li>
+                            <li><b class="text-purple-300">二次變電所 (P/S)：</b>再降至 69kV。這階段的電力開始進入一般行政區，供應給較大的商業大樓或區域配電網。</li>
+                        </ul>
+                        <p class="mt-4 text-sm text-gray-400 font-bold">變電所就像是電力的「物流轉運中心」，負責精準分配每一份能量。</p>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-pink-400 mb-2">04. 街道的末梢：配電自動化系統</h3>
+                    <div class="knowledge-card">
+                        <div class="wiki-step-visual" aria-hidden="true">
+                            <div class="wiki-duo-icons">
+                                <i class="fas fa-bolt" title="配電線路"></i>
+                                <div class="anim-switch-path">
+                                    <span class="path-a">A</span>
+                                    <span class="path-b">B</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mb-4">電力進入鄰里後，會降到 22,800伏特或11,400伏特。這時它不再由鐵塔傳輸，而是透過電線桿上的電線或地下的電纜前進。</p>
+                        <div class="bg-pink-900/20 p-4 border-l-4 border-pink-500 mb-4">
+                            <h4 class="font-bold text-pink-500 mb-1">智慧守護：饋線自動化</h4>
+                            <p class="text-sm">以前如果街道電線斷了，要派人一家家找。現在電網有「自動切換」功能，如果 A 路段壞了，系統會自動切斷故障區，並從 B 路段送電過來，讓停電的時間縮短到幾秒鐘之內！</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-green-400 mb-2">05. 抵達終點：變壓箱與你的插座</h3>
+                    <div class="knowledge-card">
+                        <div class="wiki-step-visual" aria-hidden="true">
+                            <div class="wiki-duo-icons">
+                                <i class="fas fa-plug" title="插座"></i>
+                                <i class="fas fa-lightbulb anim-bulb-glow" title="電燈亮起"></i>
+                            </div>
+                        </div>
+                        <p class="mb-4">最後一步，電力會經過電線桿上的圓桶（變壓器）或是人行道上的綠色箱子。這時電壓會降到最安全的 <b>110V 或 220V</b>。</p>
+                        <p class="mb-4">這場幾百公里的長途跋涉，就在你按下電燈開關的一瞬間畫下句點。從發電廠的巨大渦輪，到你書桌前的一盞燈，每一度電都經過了數千人的守護與無數精準機器的換算。</p>
+                        <div class="text-center p-4 border-2 border-dashed border-green-500 rounded-lg">
+                            <p class="text-green-400 font-black">恭喜你！電力快遞已送達！</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-red-500 mb-2">06. 守護神：全天候不打烊的調度中心</h3>
+                    <div class="knowledge-card">
+                        <div class="wiki-step-visual" aria-hidden="true">
+                            <div class="wiki-duo-icons">
+                                <div class="anim-radar" title="監控雷達"></div>
+                                <i class="fas fa-headset" title="調度中心"></i>
+                            </div>
+                        </div>
+                        <p class="mb-4">這一切的背後，是「中央電力調度中心」。他們的工作就像是飛行員，24 小時緊盯螢幕上的頻率與電壓。</p>
+                        <p>面對越來越多的太陽能與風力（綠能），調度中心現在還引入了<b>「儲能系統」</b>（超大電池組）。白天太陽太大電太多時存起來，晚上沒太陽時再放出來。這就是現代電網最先進的「削峰填谷」技術！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-all" class="wiki-section py-10">
+            <div id="all-level-select">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-black text-white">遊戲知識大解密</h2>
+                    <p class="text-cyan-400 mt-2">點擊關卡按鈕，解鎖守護者必備知識！</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="level-btn" onclick="showLevelDetail(1)">
+                        <span class="badge">第 01 關</span>
+                        <div class="level-btn-preview" aria-hidden="true"><i class="fas fa-sun"></i><i class="fas fa-wind"></i></div>
+                        <h3 class="text-2xl font-bold text-cyan-400 mb-2 flex items-center gap-3 pr-20">
+                            <i class="fas fa-sun text-yellow-400"></i>第一關：太陽能與風力發電
+                        </h3>
+                        <p class="text-gray-400">認識大自然的能量來源，以及它們的「小脾氣」。</p>
+                    </div>
+                    <div class="level-btn" onclick="showLevelDetail(2)">
+                        <span class="badge">第 02 關</span>
+                        <div class="level-btn-preview" aria-hidden="true"><i class="fas fa-truck-fast"></i><i class="fas fa-bolt"></i></div>
+                        <h3 class="text-2xl font-bold text-purple-400 mb-2 flex items-center gap-3 pr-20">
+                            <i class="fas fa-bolt text-cyan-400"></i>第二關：南電北送
+                        </h3>
+                        <p class="text-gray-400">電力為什麼要長途旅行？認識台灣電力的傳送奧祕。</p>
+                    </div>
+                    <div class="level-btn" onclick="showLevelDetail(3)">
+                        <span class="badge">第 03 關</span>
+                        <div class="level-btn-preview" aria-hidden="true"><i class="fas fa-headset"></i><i class="fas fa-brain"></i></div>
+                        <h3 class="text-2xl font-bold text-pink-400 mb-2 flex items-center gap-3 pr-20">
+                            <i class="fas fa-brain text-pink-400"></i>第三關：能源調度
+                        </h3>
+                        <p class="text-gray-400">電網的大腦是如何思考的？維持供電穩定的秘密武器。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="all-level-content" class="hidden">
+                <button onclick="backToLevelSelect()" class="mb-6 text-cyan-400 hover:text-white transition">
+                    <i class="fas fa-arrow-left mr-2"></i> 返回關卡選擇
+                </button>
+                <div id="level-detail-box" class="space-y-6"></div>
+            </div>
+        </div>
+
+        <div id="page-quiz" class="wiki-section py-10">
+            <div id="game-container" class="cyber-border p-8 max-w-2xl mx-auto">
+                <div id="start-screen">
+                    <div class="text-xs font-mono text-cyan-500 mb-2 tracking-widest uppercase">系統初始化中...</div>
+                    <h2 class="text-3xl font-black text-white mb-6">電力調度大考驗</h2>
+                    <p class="text-gray-300 mb-8 leading-relaxed border-l-2 border-cyan-500 pl-4">
+                        「嗶嗶——！恭喜你完成了電網冒險！現在，你的電力能量條已滿。
+                        在發放【守護者證書】前，準備好展現你的超強大腦了嗎？」
+                    </p>
+                    <button class="cyber-btn w-auto" onclick="startGame()">接受挑戰</button>
+                </div>
+
+                <div id="quiz-screen" class="hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <span id="progress-text" class="text-xs font-mono text-cyan-400 bg-cyan-950 px-2 py-1">任務 // 題目: 01 / 10</span>
+                        <div class="h-1 w-32 bg-gray-800"><div id="progress-bar" class="h-full bg-cyan-400 transition-all duration-500" style="width: 10%;"></div></div>
+                    </div>
+                    <h2 id="question-text" class="text-2xl font-bold mb-8 text-white leading-snug">題目載入中...</h2>
+                    <div id="options-container"></div>
+                    <div id="feedback-box" class="feedback"></div>
+                    <div class="mt-8 flex justify-end">
+                        <button id="next-btn" class="cyber-btn hidden w-auto" onclick="nextQuestion()">下一題</button>
+                        <button id="retry-btn" class="cyber-btn hidden w-auto" style="border-color: var(--cyber-pink); color: var(--cyber-pink);" onclick="retryCurrentQuestion()">再答一次</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="certificate-screen" class="pixel-border-outer max-w-2xl mx-auto mt-10">
+                <div class="certificate-inner bg-[#0a0a14] p-10 border-4 border-cyan-400 text-center relative overflow-hidden">
+                    <div class="text-cyan-400 font-mono text-sm mb-4">// 榮譽證書 //</div>
+                    <h1 class="text-4xl font-black text-white mb-8">電 網 守 護 者</h1>
+                    <p class="text-xl text-gray-300 mb-6">
+                        優秀的 <input type="text" id="user-name" class="input-name" placeholder="輸入姓名" maxlength="10"> 調度員<br>
+                        已成功通過調度大考驗，正式獲得守護資格！
+                    </p>
+                    <div class="flex justify-center gap-12 my-8">
+                        <div>
+                            <div class="text-2xl font-black text-cyan-400">100%</div>
+                            <div class="text-xs text-gray-500">同步率</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-black text-cyan-400">穩定</div>
+                            <div class="text-xs text-gray-500">電力品質</div>
+                        </div>
+                    </div>
+                    <div class="border-t border-cyan-900/50 pt-6 mt-6 flex justify-between items-end">
+                        <div class="text-left">
+                            <div class="text-[10px] text-gray-600 font-mono">核發編號: SG-2024-WIN</div>
+                            <div class="text-[10px] text-gray-600 font-mono">核發日期: 2024.12.01</div>
+                        </div>
+                        <div class="text-cyan-400/20 text-5xl"><i class="fas fa-bolt"></i></div>
+                    </div>
+                </div>
+                <div class="mt-8 cert-actions no-print">
+                    <button type="button" onclick="printCertificate()" class="cyber-btn w-auto">
+                        <i class="fas fa-print mr-2"></i>列印證書
+                    </button>
+                    <button type="button" id="btn-dl-png" onclick="downloadCertificatePNG()" class="cyber-btn w-auto border-yellow-400 text-yellow-400">
+                        <i class="fas fa-image mr-2"></i>下載 PNG
+                    </button>
+                    <button type="button" id="btn-dl-pdf" onclick="downloadCertificatePDF()" class="cyber-btn w-auto border-green-400 text-green-400" style="border-color: #4ade80; color: #4ade80;">
+                        <i class="fas fa-file-pdf mr-2"></i>下載 PDF
+                    </button>
+                    <button type="button" onclick="playQuizAgain()" class="cyber-btn w-auto" style="border-color: var(--cyber-blue); color: var(--cyber-blue);">
+                        <i class="fas fa-redo mr-2"></i>再玩一次
+                    </button>
+                    <button type="button" onclick="showPage('home')" class="cyber-btn w-auto" style="border-color: var(--cyber-pink); color: var(--cyber-pink);">
+                        返回主頁面
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 台電彈窗 -->
+        <div id="taipower-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+            <div class="cyber-border max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-10 relative">
+                <button onclick="closeTaipowerModal()" class="absolute top-4 right-4 text-cyan-400 hover:text-white text-2xl">
+                    <i class="fas fa-times-circle"></i>
+                </button>
+                
+                <div class="text-cyan-500 font-mono text-xs mb-2 tracking-widest">// 電力核心資料庫：TAIPOWER_ARCHIVE //</div>
+                <h2 class="text-3xl font-black text-white mb-6 border-b-2 border-cyan-500 pb-2">台灣電力公司</h2>
+                
+                <div class="space-y-6 text-gray-200 leading-relaxed">
+                    <section>
+                        <h3 class="text-cyan-400 font-bold text-lg mb-2">● 系統簡介</h3>
+                        <p>台灣電力公司成立於 1946 年 5 月 1 日，為國營綜合電業。業務範圍全面涵蓋電力的<b>發電、輸電、配電及售電</b>，並依據《電業法》肩負全台穩定供電之重任。2024 年，電費收入占公司總營收之 98%。</p>
+                    </section>
+
+                    <section class="grid grid-cols-2 gap-4">
+                        <div class="bg-cyan-950/40 p-4 border border-cyan-800 rounded">
+                            <div class="text-cyan-400 text-xs font-mono mb-1">系統總裝置容量</div>
+                            <div class="text-xl font-black">5,774.1 萬瓩</div>
+                        </div>
+                        <div class="bg-cyan-950/40 p-4 border border-cyan-800 rounded">
+                            <div class="text-cyan-400 text-xs font-mono mb-1">變電所數量</div>
+                            <div class="text-xl font-black">622 座</div>
+                        </div>
+                        <div class="bg-cyan-950/40 p-4 border border-cyan-800 rounded">
+                            <div class="text-cyan-400 text-xs font-mono mb-1">輸電線路長度</div>
+                            <div class="text-xl font-black">18,466.4 公里</div>
+                        </div>
+                        <div class="bg-cyan-950/40 p-4 border border-cyan-800 rounded">
+                            <div class="text-cyan-400 text-xs font-mono mb-1">配電線路長度</div>
+                            <div class="text-xl font-black">434,463 公里</div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h3 class="text-cyan-400 font-bold text-lg mb-2">● 轉型願景：未來發展圖像</h3>
+                        <p class="text-sm">台電正從傳統的「電力提供者」轉型，致力於成為人民信賴的夥伴，實踐五大圖像：</p>
+                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 text-xs font-bold">
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 高高品質電力服務者</li>
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 企業社會責任實踐者</li>
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 友善環境行動者</li>
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 智慧生活應用者</li>
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 能源網路整合者</li>
+                        </ul>
+                    </section>
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <button onclick="closeTaipowerModal()" class="cyber-btn px-8 text-sm">關閉資料庫</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 北市大學材系彈窗 -->
+        <div id="utmde-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+            <div class="cyber-border max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-10 relative" style="border-color: var(--cyber-yellow); box-shadow: 0 0 15px var(--cyber-yellow);">
+                <button onclick="closeUtmdeModal()" class="absolute top-4 right-4 text-yellow-400 hover:text-white text-2xl">
+                    <i class="fas fa-times-circle"></i>
+                </button>
+                
+                <div class="text-yellow-500 font-mono text-xs mb-2 tracking-widest">// 研究檔案：UTMDE_CREATIVE_LAB //</div>
+                <h2 class="text-3xl font-black text-white mb-6 border-b-2 border-yellow-500 pb-2">北市大學材系</h2>
+                
+                <div class="space-y-6 text-gray-200 leading-relaxed text-sm md:text-base">
+                    <section>
+                        <h3 class="text-yellow-400 font-bold text-lg mb-2 flex items-center gap-2">
+                            <i class="fas fa-landmark text-sm"></i> 系所背景與使命
+                        </h3>
+                        <p>
+                            配合 21 世紀文化創意產業趨勢，本系於 2011 年 8 月正式成立。作為臺北市立大學的「文化創意特色系所」，我們致力於培養文教領域的創意人才，將學習理論與設計美學結合，開創數位推廣與媒材設計的新可能。
+                        </p>
+                    </section>
+
+                    <section class="bg-yellow-950/20 p-6 border-l-4 border-yellow-500">
+                        <h3 class="text-yellow-400 font-bold text-xl mb-6 flex items-center gap-2">
+                            <i class="fas fa-bullseye text-sm"></i> 三大核心教育目標
+                        </h3>
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="flex gap-4">
+                                <div class="bg-yellow-500 text-black w-12 h-12 rounded-lg flex items-center justify-center shrink-0 font-black text-xl shadow-[0_0_10px_rgba(253,224,71,0.5)]">01</div>
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">創意人 — <span class="text-yellow-200">設計之翼</span></h4>
+                                    <p class="text-xs md:text-sm text-gray-400">精熟學習設計與各類媒材開發，將創意具現化。</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="bg-yellow-500 text-black w-12 h-12 rounded-lg flex items-center justify-center shrink-0 font-black text-xl shadow-[0_0_10px_rgba(253,224,71,0.5)]">02</div>
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">教育人 — <span class="text-yellow-200">科技之智</span></h4>
+                                    <p class="text-xs md:text-sm text-gray-400">善用資訊科技與美學涵養，引導未來教育模式。</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="bg-yellow-500 text-black w-12 h-12 rounded-lg flex items-center justify-center shrink-0 font-black text-xl shadow-[0_0_10px_rgba(253,224,71,0.5)]">03</div>
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">文化人 — <span class="text-yellow-200">人文之光</span></h4>
+                                    <p class="text-xs md:text-sm text-gray-400">敏覺都會發展趨勢，秉持深刻的人文關懷與素養。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h3 class="text-yellow-400 font-bold text-lg mb-2 flex items-center gap-2">
+                            <i class="fas fa-palette text-sm"></i> 專業領域
+                        </h3>
+                        <p>
+                            涵蓋兒童與青少年教育媒材、數位出版、平面設計、互動媒體以及社會文創產業推廣，全方位培育數位時代的教育設計師。
+                        </p>
+                    </section>
+                </div>
+                
+                <div class="mt-10 text-center">
+                    <button onclick="closeUtmdeModal()" class="cyber-btn border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-black px-8 text-sm">確認並離開研發基地</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 團隊彈窗 -->
+        <div id="team-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+            <div class="cyber-border max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-10 relative" style="border-color: var(--cyber-pink); box-shadow: 0 0 15px var(--cyber-pink);">
+                <button onclick="closeTeamModal()" class="absolute top-4 right-4 text-pink-400 hover:text-white text-2xl">
+                    <i class="fas fa-times-circle"></i>
+                </button>
+                
+                <div class="text-pink-500 font-mono text-xs mb-2 tracking-widest">// 開發團隊檔案：PROJECT_GUARDIAN_TEAM //</div>
+                <h2 class="text-3xl font-black text-white mb-6 border-b-2 border-pink-500 pb-2">製作團隊資訊</h2>
+                
+                <div class="space-y-8 text-gray-200 leading-relaxed">
+                    <section>
+                        <h3 class="text-pink-400 font-bold text-lg mb-3 flex items-center gap-2">
+                            <i class="fas fa-graduation-cap"></i> 課程開發背景
+                        </h3>
+                        <div class="bg-pink-950/20 p-4 border border-pink-900/50 rounded">
+                            <p class="text-sm md:text-base">
+                                本數位百科全書由 臺北市立大學 學習與媒材設計學系 114級 之「學習設計與實作」課程 第五組學生 製作。我們透過跨領域的合作，將電力專業知識轉化為趣味的數位學習媒材。
+                            </p>
+                            <p class="text-xs text-pink-300/70 mt-3 font-mono">任務代號：GROUP_05_PRODUCTION</p>
+                        </div>
+                    </section>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <section>
+                            <h3 class="text-pink-400 font-bold text-lg mb-3 border-b border-pink-900/30 pb-1">
+                                <i class="fas fa-user-tie mr-2"></i> 指導教授
+                            </h3>
+                            <ul class="space-y-2 font-bold">
+                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 方志華 教授</li>
+                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 游雅婷 教授</li>
+                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 隋奇融 教授</li>
+                            </ul>
+                        </section>
+
+                        <section>
+                            <h3 class="text-pink-400 font-bold text-lg mb-3 border-b border-pink-900/30 pb-1">
+                                <i class="fas fa-code-branch mr-2"></i> 製作團隊成員
+                            </h3>
+                            <div class="grid grid-cols-2 gap-2 font-bold">
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 顏綺誼</div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 簡子筠</div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 王郁芸</div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 呂彥蓉</div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="text-center pt-4 opacity-50 italic text-xs">
+                        「將複雜的電網化為指尖的知識，守護台灣的每一盞燈火。」
+                    </div>
+                </div>
+                
+                <div class="mt-10 text-center">
+                    <button onclick="closeTeamModal()" class="cyber-btn border-pink-500 text-pink-500 hover:bg-pink-500 hover:text-black px-12 text-sm">返回調度中心</button>
+                </div>
+            </div>
+        </div>
+    
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        const levelData = {
+            1: {
+                title: "第一關：太陽能與風力發電（綠能）及其不穩定性",
+                color: "text-cyan-400",
+                content: `
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-yellow-400"><i class="fas fa-sun mr-2"></i> (1) 太陽能是溫暖的發電機</h4>
+                            <p class="text-gray-300 mt-2">太陽能板就像是植物的葉子一樣，會吸收太陽公公的光芒，然後把這些光線轉換成我們家裡可以用的電。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-sun"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-cyan-400"><i class="fas fa-wind mr-2"></i> (2) 風力發電是大風車</h4>
+                            <p class="text-gray-300 mt-2">風力發電是利用風吹動巨大的葉片，讓葉片旋轉來帶動機器發電，風吹得越快、越大，產生的電就越多。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-wind"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-green-400"><i class="fas fa-leaf mr-2"></i> (3) 綠色環保的優點</h4>
+                            <p class="text-gray-300 mt-2">太陽光與風都是大自然送給我們的禮物，在使用它們發電的過程中，不會像燒煤炭或石油那樣排出髒髒的黑煙，非常環保。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-leaf"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-orange-400"><i class="fas fa-cloud-sun mr-2"></i> (4) 太陽能「看天吃飯」</h4>
+                            <p class="text-gray-300 mt-2">太陽能只能在白天有陽光的時候發電。如果遇到陰天、下雨天，或者是到了晚上，太陽能板就沒有辦法工作了。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-cloud-sun"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-red-400"><i class="fas fa-cloud-showers-heavy mr-2"></i> (5) 風力發電「不能沒風，也不能風太大」</h4>
+                            <p class="text-gray-300 mt-2">風力發電需要剛剛好的風速。如果完全沒有風，風車就不會轉；但如果遇到強烈的颱風，風太大的話，為了保護風車不被吹壞，機器就必須暫停運轉。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-cloud-showers-heavy"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art border-l-pink-500">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-pink-500"><i class="fas fa-chart-line mr-2"></i> (6) 什麼是「不穩定性」</h4>
+                            <p class="text-gray-300 mt-2">因為我們無法控制什麼時候下雨、什麼時候刮風，所以這兩種發電方式產生的電量會忽大忽小，這就是綠能的「不穩定性」。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo-bars"><span></span><span></span><span></span></div></div>
+                    </div>
+                `
+            },
+            2: {
+                title: "第二關：南電北送（電力的長途旅行）",
+                color: "text-purple-400",
+                content: `
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-cyan-400"><i class="fas fa-city mr-2"></i> (1) 台灣的用電熱區在北部</h4>
+                            <p class="text-gray-300 mt-2">台灣北部（像雙北、基隆、桃園）人口非常多，有很多學校、辦公大樓和百貨公司，所以需要用非常非常多的電。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-city"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-yellow-400"><i class="fas fa-industry mr-2"></i> (2) 發電廠很多在南部</h4>
+                            <p class="text-gray-300 mt-2">因為南部的土地比較廣闊，加上日照時間長，所以許多大型的火力發電廠與太陽能發電廠都蓋在南部。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-industry"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-purple-400"><i class="fas fa-truck-fast mr-2"></i> (3) 什麼是「南電北送」</h4>
+                            <p class="text-gray-300 mt-2">因為北部自己生產的電不夠用，而南部生產的電比較充裕，所以需要把南部發出來的電，一路上傳送到北部去支援，這就叫做「南電北送」。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-truck-fast"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-cyan-500"><i class="fas fa-bolt mr-2"></i> (4) 電力的超級高速公路</h4>
+                            <p class="text-gray-300 mt-2">電是沒辦法自己走路的，政府蓋了高高的「輸電鐵塔」和粗粗的「超高壓輸電線」，就像是電力的專用高速公路，讓南部的電能快速跑到北部。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo-tower"><i class="fas fa-tower-broadcast"></i><i class="fas fa-bolt"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-red-400"><i class="fas fa-temperature-high mr-2"></i> (5) 長途旅行的電力損耗</h4>
+                            <p class="text-gray-300 mt-2">電在長途旅行的過程中，會因為電線發熱而悄悄漏掉一部分，傳送的距離越遠，浪費掉的電就會越多。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-temperature-high"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-green-400"><i class="fas fa-house-circle-check mr-2"></i> (6) 為什麼要減少南電北送</h4>
+                            <p class="text-gray-300 mt-2">如果北部能自己蓋一些乾淨的發電廠，自己發電自己用，就可以不用大費周章從南部送電，減少傳送過程中的電力浪費，也會讓供電更安全。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-house-circle-check"></i></div></div>
+                    </div>
+                `
+            },
+            3: {
+                title: "第三關：能源調度（電力的神奇指揮官）",
+                color: "text-pink-400",
+                content: `
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-red-400"><i class="fas fa-battery-empty mr-2"></i> (1) 電是無法大量保存的</h4>
+                            <p class="text-gray-300 mt-2">發電廠產生的電非常神奇，它沒辦法像水一樣用大水桶大量裝起來。發電廠發出多少電，我們在同一時間就必須用掉多少電。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-battery-empty"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-cyan-400"><i class="fas fa-headset mr-2"></i> (2) 什麼是「電力調度」</h4>
+                            <p class="text-gray-300 mt-2">電力調度就像是學校運動會的總指揮。指揮官必須隨時觀察大家現在用了多少電，並命令不同的發電廠「開大一點」或「關小一點」，讓發電量和用電量隨時保持平衡。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-headset"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-yellow-400"><i class="fas fa-clock mr-2"></i> (3) 用電的「尖峰」與「離峰」</h4>
+                            <p class="text-gray-300 mt-2">夏天中午大家都在吹冷氣，用電量最高，這叫做「尖峰」；半夜大家都睡覺了，用電量最低，這叫做「離峰」。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-clock"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-blue-500"><i class="fas fa-dumbbell mr-2"></i> (4) 基載電力（大力士發電機）</h4>
+                            <p class="text-gray-300 mt-2">有些發電廠（如燃煤或核能）啟動很慢，但可以穩定、持續發出很大的電，它們就像班上的大力士，負責應付一整天最基本的用電。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-dumbbell"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-orange-400"><i class="fas fa-bolt-lightning mr-2"></i> (5) 尖載電力（閃電救援隊）</h4>
+                            <p class="text-gray-300 mt-2">有些發電廠（如抽蓄水力或天然氣發電）只要幾分鐘就能立刻啟動發電。當中午用電突然不夠時，指揮官就會請這些「閃電救援隊」立刻上場幫忙。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-bolt-lightning"></i></div></div>
+                    </div>
+                    <div class="knowledge-card level-card-with-art">
+                        <div class="level-card-body">
+                            <h4 class="text-xl font-bold text-green-400"><i class="fas fa-microchip mr-2"></i> (6) 智慧電網的幫忙</h4>
+                            <p class="text-gray-300 mt-2">現在電力指揮官還會利用電腦和聰明的儀表（智慧電表），隨時幫我們計算和調配電力，讓家裡的電燈永遠不會突然熄滅。</p>
+                        </div>
+                        <div class="level-card-illus"><div class="lv-solo"><i class="fas fa-microchip"></i></div></div>
+                    </div>
+                `
+            }
+        };
+
+        const questionBank = [
+            { q: "發電廠產生的電力要遠距離運送，會先把電壓變怎樣？", a: ["變得很低", "變得很甜", "升得很高", "變成彩色的"], c: 2 },
+            { q: "「超高壓輸電線」被比喻為什麼？", a: ["電力高速公路", "地底排水溝", "腳踏車步道", "秘密隧道"], c: 0 },
+            { q: "哪種設備會把電壓從高的降到低，方便進入城市？", a: ["發電機", "變電所", "冷氣機", "紅綠燈"], c: 1 },
+            { q: "誰負責 24 小時監控全國用電，確保不會停電？", a: ["便利商店店員", "電力調度中心", "氣象局", "圖書館員"], c: 1 },
+            { q: "路邊電線桿上的「灰色大桶子」是什麼？", a: ["垃圾桶", "桿上變壓器", "飲水機", "信箱"], c: 1 },
+            { q: "「南電北送」是因為北部的電怎樣？", a: ["比較好喝", "用量大但發電不夠", "顏色比較亮", "不用付錢"], c: 1 },
+            { q: "為什麼電力不能隨便浪費？", a: ["因為電很難被大量儲存", "因為電會過期", "因為電會變重", "因為電怕黑"], c: 0 },
+            { q: "智慧電網的主要優點是什麼？", a: ["讓電線變透明", "電腦自動管理減少停電", "讓電費歸零", "不用插座"], c: 1 },
+            { q: "太陽能發電在什麼時候表現最好？", a: ["下雨的晚上", "晴朗的中午", "颱風天", "清晨三點"], c: 1 },
+            { q: "什麼是電網最基本的「平衡」原則？", a: ["發電量 = 用電量", "冷氣 = 電風扇", "南部 = 北部", "白天 = 晚上"], c: 0 }
+        ];
+
+        let currentQIndex = 0;
+        let selectedQs = [];
+        let heroTypingTimer = null;
+        const HERO_TYPING_TEXT = '嘿！各位勇敢的守護者，歡迎來到電力調度中心！';
+
+        function startHeroTyping() {
+            const el = document.getElementById('hero-typing');
+            if (!el) return;
+            el.textContent = '';
+            el.classList.remove('typing-done');
+            clearInterval(heroTypingTimer);
+            let i = 0;
+            heroTypingTimer = setInterval(() => {
+                if (i < HERO_TYPING_TEXT.length) {
+                    el.textContent += HERO_TYPING_TEXT[i++];
+                } else {
+                    clearInterval(heroTypingTimer);
+                    el.classList.add('typing-done');
+                }
+            }, 85);
+        }
+
+        const bgm = document.getElementById('bgm');
+        const sfxPrint = document.getElementById('sfx-print');
+        const sfxAllPage = document.getElementById('sfx-all-page');
+        const sfxWikiPage = document.getElementById('sfx-wiki-page');
+        const sfxQuizPage = document.getElementById('sfx-quiz-page');
+        const bgmControl = document.getElementById('bgm-control');
+        const bgmIcon = document.getElementById('bgm-icon');
+        const volumeSlider = document.getElementById('volume-slider');
+        const volumeValue = document.getElementById('volume-value');
+
+        let bgmPlaying = false;
+        let bgmUserDisabled = false;
+        let masterVolume = 0.4;
+        let pageMusicEl = null;
+        let oneShotEl = null;
+
+        const PAGE_MUSIC = { wiki: sfxWikiPage, all: sfxAllPage, quiz: sfxQuizPage };
+
+        function getActivePageId() {
+            return document.querySelector('.wiki-section.active')?.id?.replace('page-', '') || 'home';
+        }
+
+        function resumeAfterOneShot() {
+            if (bgmUserDisabled) return;
+            if (pageMusicEl) {
+                pageMusicEl.play().catch(() => {});
+                updateBgmUI();
+            } else {
+                playMainBgm();
+            }
+        }
+
+        function applyVolumes() {
+            const v = masterVolume;
+            bgm.volume = v;
+            if (sfxPrint) sfxPrint.volume = Math.min(1, v * 1.15);
+            if (sfxAllPage) sfxAllPage.volume = v;
+            if (sfxWikiPage) sfxWikiPage.volume = v;
+            if (sfxQuizPage) sfxQuizPage.volume = v;
+        }
+
+        function setMasterVolume(value) {
+            masterVolume = Math.max(0, Math.min(1, value / 100));
+            applyVolumes();
+            if (volumeValue) volumeValue.textContent = Math.round(masterVolume * 100) + '%';
+        }
+
+        if (volumeSlider) {
+            volumeSlider.addEventListener('input', (e) => setMasterVolume(Number(e.target.value)));
+            setMasterVolume(Number(volumeSlider.value));
+        } else {
+            applyVolumes();
+        }
+
+        function pauseMainBgm() {
+            bgm.pause();
+            bgmPlaying = false;
+            updateBgmUI();
+        }
+
+        async function playMainBgm() {
+            if (bgmUserDisabled || pageMusicEl || oneShotEl) return false;
+            try {
+                bgm.muted = false;
+                await bgm.play();
+                bgmPlaying = true;
+                updateBgmUI();
+                return true;
+            } catch (e) {
+                bgmPlaying = false;
+                updateBgmUI();
+                return false;
+            }
+        }
+
+        function stopPageMusic(resumeMain = true) {
+            if (!pageMusicEl) return;
+            pageMusicEl.pause();
+            pageMusicEl.currentTime = 0;
+            pageMusicEl = null;
+            if (resumeMain && !bgmUserDisabled && !oneShotEl) playMainBgm();
+        }
+
+        async function startPageMusic(pageId) {
+            stopPageMusic(false);
+            const el = PAGE_MUSIC[pageId];
+            if (!el || bgmUserDisabled) {
+                if (!bgmUserDisabled) playMainBgm();
+                return;
+            }
+            pauseMainBgm();
+            pageMusicEl = el;
+            el.loop = true;
+            el.currentTime = 0;
+            applyVolumes();
+            try { await el.play(); } catch (e) { pageMusicEl = null; playMainBgm(); }
+        }
+
+        function stopOneShot(resumeMain = true) {
+            if (!oneShotEl) return;
+            oneShotEl.onended = null;
+            oneShotEl.pause();
+            oneShotEl.currentTime = 0;
+            oneShotEl = null;
+            if (resumeMain && !bgmUserDisabled) resumeAfterOneShot();
+        }
+
+        async function playOneShot(audioEl) {
+            if (!audioEl) return;
+            stopOneShot(false);
+            if (pageMusicEl) pageMusicEl.pause();
+            else pauseMainBgm();
+            oneShotEl = audioEl;
+            audioEl.loop = false;
+            audioEl.currentTime = 0;
+            applyVolumes();
+            updateBgmUI();
+            audioEl.onended = () => {
+                oneShotEl = null;
+                resumeAfterOneShot();
+            };
+            try { await audioEl.play(); } catch (e) {
+                oneShotEl = null;
+                resumeAfterOneShot();
+            }
+        }
+
+        function syncAudioForPage(pageId) {
+            stopOneShot(false);
+            if (PAGE_MUSIC[pageId]) {
+                startPageMusic(pageId);
+            } else {
+                stopPageMusic(false);
+                if (!bgmUserDisabled && !oneShotEl) playMainBgm();
+            }
+        }
+
+        function showCertificateWithSound() {
+            document.getElementById('game-container').classList.add('hidden');
+            document.getElementById('certificate-screen').style.display = 'block';
+            playOneShot(sfxPrint);
+        }
+
+        function updateBgmUI() {
+            if (bgmPlaying || pageMusicEl || oneShotEl) {
+                bgmControl.classList.remove('is-muted');
+                bgmIcon.className = 'fas fa-volume-high';
+                bgmControl.title = '關閉背景音樂';
+            } else {
+                bgmControl.classList.add('is-muted');
+                bgmIcon.className = 'fas fa-volume-xmark';
+                bgmControl.title = '開啟背景音樂';
+            }
+        }
+
+        let bgmUnlockBound = false;
+
+        async function initBgmAutoplay() {
+            if (bgmUserDisabled) return;
+            const pageId = getActivePageId();
+            if (PAGE_MUSIC[pageId]) {
+                syncAudioForPage(pageId);
+                return;
+            }
+            if (await playMainBgm()) return;
+            try {
+                bgm.muted = true;
+                await bgm.play();
+                bgm.muted = false;
+                bgmPlaying = true;
+                updateBgmUI();
+            } catch (e) {
+                bgm.muted = false;
+                if (!bgmUnlockBound) {
+                    bgmUnlockBound = true;
+                    const unlock = () => initBgmAutoplay();
+                    document.addEventListener('pointerdown', unlock, { once: true });
+                    document.addEventListener('keydown', unlock, { once: true });
+                }
+            }
+        }
+
+        function toggleBgm() {
+            const audioActive = bgmPlaying || pageMusicEl || oneShotEl;
+            if (!bgmUserDisabled && audioActive) {
+                bgmUserDisabled = true;
+                pauseMainBgm();
+                stopPageMusic(false);
+                stopOneShot(false);
+                updateBgmUI();
+            } else {
+                bgmUserDisabled = false;
+                const pageId = getActivePageId();
+                syncAudioForPage(pageId);
+            }
+        }
+
+        updateBgmUI();
+        initBgmAutoplay();
+        document.addEventListener('DOMContentLoaded', initBgmAutoplay);
+        window.addEventListener('load', initBgmAutoplay);
+        window.addEventListener('pageshow', initBgmAutoplay);
+
+        function showPage(pageId) {
+            document.querySelectorAll('.wiki-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active'));
+            const activeBtn = document.getElementById(`btn-${pageId}`);
+            if(activeBtn) activeBtn.classList.add('nav-active');
+
+            if(pageId === 'all') backToLevelSelect();
+            if(pageId !== 'quiz') stopOneShot(true);
+            syncAudioForPage(pageId);
+
+            if(pageId === 'home') startHeroTyping();
+            if(pageId === 'wiki') {
+                initWikiAnimations();
+                resetPowerJourney();
+            }
+            updateWikiJourneyDock(pageId);
+            window.scrollTo(0,0);
+        }
+
+        function updateWikiJourneyDock(pageId) {
+            const dock = document.getElementById('wiki-journey-dock');
+            if (!dock) return;
+            dock.classList.toggle('hidden', pageId !== 'wiki');
+        }
+
+        // 捲動偵測
+        window.onscroll = function() {
+            const btn = document.getElementById("back-to-top");
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                btn.style.display = "flex";
+            } else {
+                btn.style.display = "none";
+            }
+        };
+
+        function scrollToTop() {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function showLevelDetail(id) {
+            const data = levelData[id];
+            const selectDiv = document.getElementById('all-level-select');
+            const contentDiv = document.getElementById('all-level-content');
+            const detailBox = document.getElementById('level-detail-box');
+
+            detailBox.innerHTML = `
+                <h2 class="text-3xl font-black ${data.color} mb-8">${data.title}</h2>
+                <div class="space-y-6 animate-fadeIn">
+                    ${data.content}
+                </div>
+            `;
+
+            selectDiv.classList.add('hidden');
+            contentDiv.classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function backToLevelSelect() {
+            document.getElementById('all-level-select').classList.remove('hidden');
+            document.getElementById('all-level-content').classList.add('hidden');
+        }
+
+        // 台電彈窗
+        function openTaipowerModal() {
+            const modal = document.getElementById('taipower-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.add('opacity-100'); }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTaipowerModal() {
+            const modal = document.getElementById('taipower-modal');
+            modal.classList.remove('opacity-100');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            document.body.style.overflow = 'auto';
+        }
+
+        // 北市大學材系彈窗
+        function openUtmdeModal() {
+            const modal = document.getElementById('utmde-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.add('opacity-100'); }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeUtmdeModal() {
+            const modal = document.getElementById('utmde-modal');
+            modal.classList.remove('opacity-100');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            document.body.style.overflow = 'auto';
+        }
+
+        // 團隊彈窗
+        function openTeamModal() {
+            const modal = document.getElementById('team-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.add('opacity-100'); }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTeamModal() {
+            const modal = document.getElementById('team-modal');
+            modal.classList.remove('opacity-100');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            document.body.style.overflow = 'auto';
+        }
+
+        // 點擊彈窗外部關閉
+        window.onclick = function(event) {
+            const taipowerModal = document.getElementById('taipower-modal');
+            const utmdeModal = document.getElementById('utmde-modal');
+            const teamModal = document.getElementById('team-modal');
+            if (event.target == taipowerModal) closeTaipowerModal();
+            if (event.target == utmdeModal) closeUtmdeModal();
+            if (event.target == teamModal) closeTeamModal();
+        }
+
+        function startGame() {
+            selectedQs = [...questionBank].sort(() => 0.5 - Math.random()).slice(0, 10);
+            currentQIndex = 0;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('certificate-screen').style.display = 'none';
+            document.getElementById('game-container').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function playQuizAgain() {
+            stopOneShot(false);
+            document.getElementById('certificate-screen').style.display = 'none';
+            document.getElementById('game-container').classList.remove('hidden');
+            startGame();
+            if (!bgmUserDisabled) resumeAfterOneShot();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function retryCurrentQuestion() {
+            showQuestion();
+        }
+
+        function printCertificate() {
+            const cert = document.getElementById('certificate-screen');
+            if (cert.style.display === 'none') return;
+            playOneShot(sfxPrint);
+            window.print();
+        }
+
+        function getCertificateFileName() {
+            const name = document.getElementById('user-name').value.trim() || '守護者';
+            return `電網守護者證書_${name}`;
+        }
+
+        async function getCertificateCanvas() {
+            const el = document.querySelector('#certificate-screen .certificate-inner');
+            if (!el || typeof html2canvas === 'undefined') {
+                throw new Error('無法產生證書圖片，請確認網路連線後再試。');
+            }
+            return html2canvas(el, {
+                backgroundColor: '#0a0a14',
+                scale: 2,
+                useCORS: true,
+                logging: false
+            });
+        }
+
+        function setCertDownloadLoading(loading) {
+            ['btn-dl-png', 'btn-dl-pdf'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.disabled = loading;
+            });
+        }
+
+        async function downloadCertificatePNG() {
+            const cert = document.getElementById('certificate-screen');
+            if (cert.style.display === 'none') return;
+            setCertDownloadLoading(true);
+            try {
+                const canvas = await getCertificateCanvas();
+                const link = document.createElement('a');
+                link.download = `${getCertificateFileName()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                playOneShot(sfxPrint);
+            } catch (err) {
+                alert(err.message || '下載 PNG 失敗，請稍後再試。');
+            } finally {
+                setCertDownloadLoading(false);
+            }
+        }
+
+        async function downloadCertificatePDF() {
+            const cert = document.getElementById('certificate-screen');
+            if (cert.style.display === 'none') return;
+            if (typeof window.jspdf === 'undefined') {
+                alert('PDF 功能載入中，請稍後再試或先下載 PNG。');
+                return;
+            }
+            setCertDownloadLoading(true);
+            try {
+                const canvas = await getCertificateCanvas();
+                const { jsPDF } = window.jspdf;
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const imgWidth = pageWidth - 24;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                const y = Math.max(12, (pageHeight - imgHeight) / 2);
+                pdf.addImage(imgData, 'PNG', 12, y, imgWidth, imgHeight);
+                pdf.save(`${getCertificateFileName()}.pdf`);
+                playOneShot(sfxPrint);
+            } catch (err) {
+                alert(err.message || '下載 PDF 失敗，請稍後再試。');
+            } finally {
+                setCertDownloadLoading(false);
+            }
+        }
+
+        const JOURNEY_CAPTIONS = [
+            '⚡ 發電廠產生交流電，全台電網以 60 赫茲同步運轉！',
+            '⚡ 升壓至 345kV，沿輸電鐵塔高速前進，減少長途損耗！',
+            '⚡ 進入變電所，電壓逐步降為 161kV、69kV！',
+            '⚡ 配電自動化：故障路段切斷，改由其他路徑送電！',
+            '⚡ 變壓箱將電壓降至 110V／220V，抵達你家插座！',
+            '⚡ 調度中心 24 小時監控，維持全台供電平衡！'
+        ];
+        let wikiJourneyStep = -1;
+        let wikiJourneyDone = false;
+        let wikiObserver = null;
+
+        function updateJourneyButtons(startId, nextId, resetId, started, done) {
+            const startBtn = document.getElementById(startId);
+            const nextBtn = document.getElementById(nextId);
+            const resetBtn = document.getElementById(resetId);
+            if (!startBtn) return;
+            if (!started) {
+                startBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+                resetBtn.classList.add('hidden');
+            } else if (done) {
+                startBtn.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                resetBtn.classList.remove('hidden');
+            } else {
+                startBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+                resetBtn.classList.remove('hidden');
+            }
+        }
+
+        function showJourneyStep(stepIndex) {
+            const pipeline = document.getElementById('power-pipeline');
+            const nodes = pipeline.querySelectorAll('.power-node');
+            const caption = document.getElementById('journey-caption');
+            wikiJourneyStep = stepIndex;
+            pipeline.classList.add('is-playing');
+            nodes.forEach((n, i) => {
+                n.classList.toggle('active', i === stepIndex);
+                n.classList.toggle('visited', i < stepIndex);
+            });
+            caption.textContent = JOURNEY_CAPTIONS[stepIndex];
+            const target = document.querySelectorAll('#wiki-journey-steps .journey-step')[stepIndex];
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function startPowerJourney() {
+            wikiJourneyDone = false;
+            showJourneyStep(0);
+            updateJourneyButtons('journey-start-btn', 'journey-next-btn', 'journey-reset-btn', true, false);
+        }
+
+        function nextPowerJourneyStep() {
+            if (wikiJourneyStep < 0) {
+                startPowerJourney();
+                return;
+            }
+            if (wikiJourneyStep < JOURNEY_CAPTIONS.length - 1) {
+                showJourneyStep(wikiJourneyStep + 1);
+            } else {
+                completePowerJourney();
+            }
+        }
+
+        function goToJourneyStep(stepIndex) {
+            if (wikiJourneyStep < 0) {
+                wikiJourneyDone = false;
+                updateJourneyButtons('journey-start-btn', 'journey-next-btn', 'journey-reset-btn', true, false);
+            }
+            if (stepIndex >= 0 && stepIndex < JOURNEY_CAPTIONS.length) {
+                showJourneyStep(stepIndex);
+                wikiJourneyDone = false;
+                updateJourneyButtons('journey-start-btn', 'journey-next-btn', 'journey-reset-btn', true, false);
+            }
+        }
+
+        function completePowerJourney() {
+            wikiJourneyDone = true;
+            wikiJourneyStep = JOURNEY_CAPTIONS.length;
+            document.getElementById('power-pipeline').classList.remove('is-playing');
+            document.getElementById('journey-caption').textContent = '✅ 旅程完成！向下閱讀各關卡詳細說明，或按右下角「重新開始」。';
+            updateJourneyButtons('journey-start-btn', 'journey-next-btn', 'journey-reset-btn', true, true);
+        }
+
+        function resetPowerJourney() {
+            wikiJourneyStep = -1;
+            wikiJourneyDone = false;
+            const pipeline = document.getElementById('power-pipeline');
+            pipeline.classList.remove('is-playing');
+            pipeline.querySelectorAll('.power-node').forEach(n => {
+                n.classList.remove('active', 'visited');
+            });
+            document.getElementById('journey-caption').textContent = '點擊右下角「開始旅程」啟動動畫';
+            updateJourneyButtons('journey-start-btn', 'journey-next-btn', 'journey-reset-btn', false, false);
+        }
+
+        function initWikiAnimations() {
+            const steps = document.querySelectorAll('#wiki-journey-steps .journey-step');
+            if (wikiObserver) wikiObserver.disconnect();
+            wikiObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('in-view');
+                });
+            }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+            steps.forEach(step => {
+                step.classList.remove('in-view');
+                wikiObserver.observe(step);
+            });
+        }
+
+        function showQuestion() {
+            const data = selectedQs[currentQIndex];
+            const feedback = document.getElementById('feedback-box');
+            const nextBtn = document.getElementById('next-btn');
+            const retryBtn = document.getElementById('retry-btn');
+            const progress = document.getElementById('progress-bar');
+
+            feedback.style.display = 'none';
+            nextBtn.classList.add('hidden');
+            retryBtn.classList.add('hidden');
+
+            document.getElementById('progress-text').innerText = `任務 // 題目: ${(currentQIndex + 1).toString().padStart(2, '0')} / 10`;
+            progress.style.width = `${(currentQIndex + 1) * 10}%`;
+            document.getElementById('question-text').innerText = data.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            data.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    const options = document.querySelectorAll('.option-btn');
+                    options.forEach(b => b.disabled = true);
+                    
+                    const isCorrect = i === data.c;
+                    feedback.style.display = 'block';
+                    if(isCorrect) {
+                        feedback.className = 'feedback correct';
+                        feedback.innerText = '答對了！你真是個天才調度員！';
+                        nextBtn.classList.remove('hidden');
+                    } else {
+                        feedback.className = 'feedback wrong';
+                        feedback.innerText = '喔喔！電力不穩！請再試一次，你可以在同一題重新作答。';
+                        retryBtn.classList.remove('hidden');
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if(currentQIndex < selectedQs.length) {
+                showQuestion();
+            } else {
+                showCertificateWithSound();
+            }
+        }
+    </script>
+</body>
+</html>
